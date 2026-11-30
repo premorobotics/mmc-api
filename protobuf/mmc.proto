@@ -6,6 +6,7 @@ package mmc;
 import "mmc/command.proto";
 import "mmc/core.proto";
 import "mmc/info.proto";
+import "mmc/layout.proto";
 
 // Request message. All client-to-server messages should be of this message
 // type.
@@ -20,6 +21,9 @@ message Request {
     // Info request. Used to retrieve information about track state or
     // commands processed by the server.
     mmc.info.Request info = 3;
+    // Layout request. Used to retrieve the top view of the track, if the
+    // server has a layout.
+    mmc.layout.Request layout = 4;
   }
 
   enum Error {
@@ -45,5 +49,7 @@ message Response {
     // top-level request could not be handled properly. Otherwise, response
     // kinds may contain more specific error codes.
     Request.Error request_error = 4;
+    // Layout response.
+    mmc.layout.Response layout = 5;
   }
 }
