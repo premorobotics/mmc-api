@@ -1,0 +1,114 @@
+syntax = "proto3";
+package mmc.layout;
+
+message Request {
+  oneof body {
+    // Layout request. Get the current layout of the selected lines.
+    Layout layout = 1;
+  }
+
+  // Request the current layout of the selected lines. At least one
+  // `layout_*` flag must be set.
+  //
+  // Expected response: `mmc.Response.body.layout.body.layout`
+  message Layout {
+    // Line ID(s). Select line(s) whose layout will be retrieved. At least one
+    // line ID must be provided.
+    repeated uint32 lines = 1;
+
+    // Retrieve the pose and length of each selected line.
+    bool layout_line = 3;
+    // Retrieve the pose of the carriers on the selected lines.
+    bool layout_carrier = 4;
+    // Retrieve the shuttle information of the selected lines.
+    bool layout_shuttle = 5;
+
+    oneof filter {
+      // Retrieve only these carriers, on every selected line. Requires
+      // `layout_carrier`. Carrier IDs not currently on a line are skipped.
+      Ids carriers = 2;
+    }
+
+    // List of IDs. At least one ID must be provided.
+    message Ids {
+      repeated uint32 ids = 1;
+    }
+  }
+
+  enum Error {
+    // This error code is unused, and will never be returned. It is reserved
+    // as the default error code according to protobuf specification.
+    LAYOUT_REQUEST_ERROR_UNSPECIFIED = 0;
+    // Invalid line ID provided. Ensure that line ID exists in track
+    // configuration.
+    LAYOUT_REQUEST_ERROR_INVALID_LINE = 1;
+    // Request is missing a required parameter.
+    LAYOUT_REQUEST_ERROR_MISSING_PARAMETER = 2;
+    // Invalid carrier ID provided. Carrier IDs must be between 1 and 1023.
+    LAYOUT_REQUEST_ERROR_INVALID_CARRIER = 3;
+    // The server runs without a layout, no layout.json5 was found.
+    // This is checked before all other errors.
+    LAYOUT_REQUEST_ERROR_DISABLED = 4;
+  }
+}
+
+message Response {
+  oneof body {
+    // Layout of the requested lines.
+    Layout layout = 1;
+    // Layout request error. This error field will be returned if the
+    // provided layout request could not be handled properly.
+    Request.Error request_error = 2;
+  }
+
+  message Layout {
+    // Requested lines, in the order of the request.
+    repeated Line lines = 1;
+
+    message Line {
+      // Line ID, as in `mmc.core.Response.TrackConfig.Line.id`.
+      uint32 id = 1;
+      // Current pose of the line's start. The line extends `length` along
+      // the direction of `rotation`. Present if `layout_line` was requested.
+      Pose pose = 2;
+      // Line length in millimeters, i.e. its axes times its axis length. Set
+      // if `layout_line` was requested.
+      float length = 3;
+      // Filled if `layout_carrier` was requested.
+      repeated Carrier carriers = 4;
+      // Present if `layout_shuttle` was requested and this line is carried
+      // by a shuttle.
+      Shuttle shuttle = 5;
+    }
+
+    message Carrier {
+      // Carrier ID, unique within its line.
+      uint32 id = 1;
+      // Current pose of the carrier's center. Its rotation equals the
+      // rotation of its line.
+      Pose pose = 2;
+    }
+
+    message Shuttle {
+      // ID of the line the shuttle carrier travels on (static line).
+      uint32 static_line = 1;
+      // ID of the shuttle carrier on the static line.
+      uint32 carrier = 2;
+      // Whether the shuttle carrier is currently detected. If false, the
+      // dynamic line shows its last known pose, or its configured pose if
+      // the carrier was never detected.
+      bool detected = 3;
+    }
+  }
+}
+
+// Pose in the layout's global frame, as seen from above: x points to the
+// right, y points down. Units are millimeters and degrees.
+message Pose {
+  // Millimeters, positive to the right.
+  float x = 1;
+  // Millimeters, positive downward.
+  float y = 2;
+  // Degrees, clockwise positive, 0 points along +x. Normalized to [0, 360).
+  float rotation = 3;
+}
