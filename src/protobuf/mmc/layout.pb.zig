@@ -342,7 +342,6 @@ pub const Response = struct {
             }
         };
 
-        ///
         pub const Carrier = struct {
             id: u32 = 0,
             pose: ?Pose = null,
