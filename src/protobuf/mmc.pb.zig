@@ -10,6 +10,8 @@ const mmc_core = @import("mmc/core.pb.zig");
 const mmc_command = @import("mmc/command.pb.zig");
 /// import package mmc.info
 const mmc_info = @import("mmc/info.pb.zig");
+/// import package mmc.layout
+const mmc_layout = @import("mmc/layout.pb.zig");
 
 /// Carrier motor control kind.
 pub const Control = enum(i32) {
@@ -28,15 +30,18 @@ pub const Request = struct {
         core,
         command,
         info,
+        layout,
     };
     pub const body_union = union(_body_case) {
         core: mmc_core.Request,
         command: mmc_command.Request,
         info: mmc_info.Request,
+        layout: mmc_layout.Request,
         pub const _desc_table = .{
             .core = fd(1, .submessage),
             .command = fd(2, .submessage),
             .info = fd(3, .submessage),
+            .layout = fd(4, .submessage),
         };
     };
 
@@ -123,17 +128,20 @@ pub const Response = struct {
         command,
         info,
         request_error,
+        layout,
     };
     pub const body_union = union(_body_case) {
         core: mmc_core.Response,
         command: mmc_command.Response,
         info: mmc_info.Response,
         request_error: Request.Error,
+        layout: mmc_layout.Response,
         pub const _desc_table = .{
             .core = fd(1, .submessage),
             .command = fd(2, .submessage),
             .info = fd(3, .submessage),
             .request_error = fd(4, .@"enum"),
+            .layout = fd(5, .submessage),
         };
     };
 
