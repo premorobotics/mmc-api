@@ -32,7 +32,8 @@ The following terms apply to the Premo Robotics MMC system:
 - `Driver`: A physical board responsible for controlling one or more axes. The number of axes per driver is defined in the `config.json5` file. A single driver can control up to **3 axes**.
 - `Line`: A unit consisting of one or more drivers. Driver, axis, and carrier states are determined on a per-line basis.
 - `Track`: The highest-level unit in the Premo Robotics MMC system, consisting of one or more lines. One MMC Server operates exactly one track.
-- `Carrier`: Magnet to be moved by Premo Robotics' MMC system that is placed on top of LMS. Every carrier must have unique ID per line.
+- `Carrier`: A magnet placed on top of the LMS and moved by the MMC system. Every carrier must have a unique ID within its line.
+
 ### ID Constraints
 
 !!! info "Important: ID Indexing"
