@@ -7,6 +7,7 @@ The MMC Server acts as an endpoint that allows multiple clients to interface wit
 ``` { .md .no-copy}
 mmc-server
 ├─ config.json5
+├─ layout.json5
 ├─ mmc.exe
 └─ mmc.pdb
 ```
@@ -14,6 +15,9 @@ Navigate to the `mmc-server` folder and run the executable:
 ```
 mmc.exe --log_level=info
 ```
+
+`layout.json5` is optional and must be in the same folder as `config.json5`. Without it, the server runs without a layout.
+
 ### MMC-API
 Our API is built with [Protobuf](https://protobuf.dev/), offering 
 cross-language compatibility to support your programming language of choice. To 
@@ -33,6 +37,13 @@ The following terms apply to the Premo Robotics MMC system:
 - `Line`: A unit consisting of one or more drivers. Driver, axis, and carrier states are determined on a per-line basis.
 - `Track`: The highest-level unit in the Premo Robotics MMC system, consisting of one or more lines. One MMC Server operates exactly one track.
 - `Carrier`: A magnet placed on top of the LMS and moved by the MMC system. Every carrier must have a unique ID within its line.
+
+### Layout
+The following terms apply to the optional track layout:
+
+- `Static line`: A line fixed in place.
+- `Dynamic line`: A line mounted on a shuttle that moves it.
+- `Shuttle`: A carrier on a static line that carries a dynamic line. This carrier is called the shuttle carrier.
 
 ### ID Constraints
 
