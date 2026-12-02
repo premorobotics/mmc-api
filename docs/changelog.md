@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Layout request to retrieve the position data of the track's lines and
+  carriers. Requires a `layout.json5` next to the server's `config.json5`.
+```
+mmc.Request.layout
+mmc.layout.Request.Layout.lines
+mmc.layout.Request.Layout.layout_line
+mmc.layout.Request.Layout.layout_carrier
+mmc.layout.Request.Layout.layout_shuttle
+mmc.layout.Request.Layout.carriers
+```
+
+- Layout response
+```
+mmc.Response.layout
+mmc.layout.Response.Layout.Line.pose
+mmc.layout.Response.Layout.Line.length
+mmc.layout.Response.Layout.Line.carriers
+mmc.layout.Response.Layout.Line.shuttle
+mmc.layout.Pose
+```
+
+
 ## [3.1.0] - 2026-09-28
 ### Changed
 - All velocity and acceleration percentage values are in `uint32`.

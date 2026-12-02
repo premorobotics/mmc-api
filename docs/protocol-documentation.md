@@ -110,7 +110,7 @@ type.
 | core | [core.Request](#mmc-core-Request) |  | Core request. Used to retrieve information about the server or the configured track. |
 | command | [command.Request](#mmc-command-Request) |  | Command request. Used to send and manage commands to the server, which will execute commands on the connected track. |
 | info | [info.Request](#mmc-info-Request) |  | Info request. Used to retrieve information about track state or commands processed by the server. |
-| layout | [layout.Request](#mmc-layout-Request) |  | Layout request. Used to retrieve the top view of the track, if the server has a layout. |
+| layout | [layout.Request](#mmc-layout-Request) |  | Layout request. Used to retrieve the position data of the track&#39;s lines and carriers. |
 
 
 

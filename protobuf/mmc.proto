@@ -21,8 +21,8 @@ message Request {
     // Info request. Used to retrieve information about track state or
     // commands processed by the server.
     mmc.info.Request info = 3;
-    // Layout request. Used to retrieve the top view of the track, if the
-    // server has a layout.
+    // Layout request. Used to retrieve the position data of the track's
+    // lines and carriers.
     mmc.layout.Request layout = 4;
   }
 

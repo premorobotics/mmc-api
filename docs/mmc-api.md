@@ -2,10 +2,10 @@
 This page covers how to use MMC-API to operate on LMS connected to Premo Robotics' MMC system.
 
 ## MMC-API Structure
-The MMC API consists of three categories: **core, command, and info**. Each category contains corresponding **requests and responses**. Please refer to the [protocol documentation](protocol-documentation.md) page for the expected response for each request.
+The MMC API consists of the following categories: **core, command, info, and layout**. Each category contains corresponding **requests and responses**. Please refer to the [protocol documentation](protocol-documentation.md) page for the expected response for each request.
 
 ### MMC Core
-Use MMC core messages to retrieve server information and track configuration. Premo Robotics recommends that clients verify compatibility with the server API version before operation. Starting from version 2.0.0, breaking changes may occur between major versions, therefore clients must ensure they are compatible with the server's API version. Mismatched versions may result in invalid requests or undefined behavior. Clients must fetch the **track configuration** prior to operating the Premo Robotics MMC system to ensure all messages passed to the server contain valid parameters. Refer to the [MMC core documentation](protocol-documentation.md#mmccoreproto) for a comprehensive list of message types and expected responses.
+Use MMC core messages to retrieve server information and track configuration. Premo Robotics recommends that clients verify compatibility with the server API version before operation. Starting from version 2.0.0, breaking changes may occur between major versions. Therefore clients must ensure they are compatible with the server's API version. Mismatched versions may result in invalid requests or undefined behavior. Clients must fetch the **track configuration** prior to operating the Premo Robotics MMC system to ensure all messages passed to the server contain valid parameters. Refer to the [MMC core documentation](protocol-documentation.md#mmccoreproto) for a comprehensive list of message types and expected responses.
 
 ### MMC Command
 Use MMC command messages to operate the Premo Robotics MMC system. Clients must use the following rules when sending MMC command messages.
@@ -14,10 +14,13 @@ Use MMC command messages to operate the Premo Robotics MMC system. Clients must 
 - **Cleanup**: Clients must invoke `remove_command` once the command state becomes `COMPLETED`. **Failure to do so will block the queue and prevent the server from accepting further commands**.
 - **Queueing**: Each driver executes only one command at a time. Commands sent to a busy driver will be queued in the order of arrival.
 
-Monitor command status via the command info request defined in the MMC Info section. A list of commands are available on [MMC command documentation](protocol-documentation.md#mmccommandproto).
+Monitor command status via the command info request defined in the MMC Info section. A list of commands is available on [MMC command documentation](protocol-documentation.md#mmccommandproto).
 
 ### MMC Info
 Use MMC info messages to monitor the real-time state of the track and command status. The client can specify which track information to request by enabling the relevant flags within the track info message definition. The API also allows filtering track info based on driver range, axis range, or specific carrier IDs. Refer to the [MMC info documentation](protocol-documentation.md#mmcinfoproto) for the complete message definitions used to request track and command states.
+
+### MMC Layout
+Use MMC layout messages to retrieve the position data of the track's lines and carriers. The layout is optional and only available if the server is configured with one. Layout messages are available from API version 3.2.0. As with track info, the client selects the lines and enables the flags for the information it needs, and can filter carriers by ID. For large tracks, request the layout in several requests with fewer lines each. Refer to the [MMC layout documentation](protocol-documentation.md#mmclayoutproto) for the message definitions and the coordinate system.
 
 ## Create Request
 This section demonstrates how to construct and encode a request for transmission. The first example illustrates how to decode and validate a response before use. Subsequent examples will omit the response processing logic to focus on request creation and key considerations for specific commands.

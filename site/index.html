@@ -318,6 +318,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#id-constraints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -511,6 +522,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#id-constraints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -550,12 +572,14 @@
 <p>The MMC Server acts as an endpoint that allows multiple clients to interface with the LMS. The server must run on a PC connected to the first driver of the LMS. Contact our engineers to obtain the MMC Server files and organize them as follows:
 <div class="no-copy highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mmc-server
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├─ config.json5
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├─ mmc.exe
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>└─ mmc.pdb
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├─ layout.json5
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├─ mmc.exe
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>└─ mmc.pdb
 </code></pre></div>
 Navigate to the <code>mmc-server</code> folder and run the executable:
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mmc.exe --log_level=info
 </code></pre></div></p>
+<p><code>layout.json5</code> is optional and must be in the same folder as <code>config.json5</code>. Without it, the server runs without a layout.</p>
 <h3 id="mmc-api">MMC-API</h3>
 <p>Our API is built with <a href="https://protobuf.dev/">Protobuf</a>, offering 
 cross-language compatibility to support your programming language of choice. To 
@@ -571,7 +595,14 @@ Protobuf. For complete integration instructions, see the <a href="mmc-api.html">
 <li><code>Driver</code>: A physical board responsible for controlling one or more axes. The number of axes per driver is defined in the <code>config.json5</code> file. A single driver can control up to <strong>3 axes</strong>.</li>
 <li><code>Line</code>: A unit consisting of one or more drivers. Driver, axis, and carrier states are determined on a per-line basis.</li>
 <li><code>Track</code>: The highest-level unit in the Premo Robotics MMC system, consisting of one or more lines. One MMC Server operates exactly one track.</li>
-<li><code>Carrier</code>: Magnet to be moved by Premo Robotics' MMC system that is placed on top of LMS. Every carrier must have unique ID per line.</li>
+<li><code>Carrier</code>: A magnet placed on top of the LMS and moved by the MMC system. Every carrier must have a unique ID within its line.</li>
+</ul>
+<h3 id="layout">Layout</h3>
+<p>The following terms apply to the optional track layout:</p>
+<ul>
+<li><code>Static line</code>: A line fixed in place.</li>
+<li><code>Dynamic line</code>: A line mounted on a shuttle that moves it.</li>
+<li><code>Shuttle</code>: A carrier on a static line that carries a dynamic line. This carrier is called the shuttle carrier.</li>
 </ul>
 <h3 id="id-constraints">ID Constraints</h3>
 <div class="admonition info">
