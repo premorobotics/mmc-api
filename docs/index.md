@@ -55,4 +55,4 @@ The following terms apply to the optional track layout:
 | **Line** | 256 | Maximum number of lines supported per track. |
 | **Driver** | 256 | Maximum number of drivers per line. |
 | **Axis** | 768 | Based on 256 drivers × 3 axes per driver. |
-| **Carrier** | 768 | Maximum number of moveable magnets per line. |
+| **Carrier** | 1023 | Largest carrier ID the server accepts on a line. |
