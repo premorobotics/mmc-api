@@ -41,7 +41,7 @@ message Request {
     LAYOUT_REQUEST_ERROR_INVALID_LINE = 1;
     // Request is missing a required parameter.
     LAYOUT_REQUEST_ERROR_MISSING_PARAMETER = 2;
-    // Invalid carrier ID provided. Carrier IDs must be between 1 and 1023.
+    // Invalid carrier ID provided. Ensure that carrier ID is within range.
     LAYOUT_REQUEST_ERROR_INVALID_CARRIER = 3;
     // The server runs without a layout, no layout.json5 was found.
     // This is checked before all other errors.
