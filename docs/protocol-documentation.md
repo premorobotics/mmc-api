@@ -74,6 +74,19 @@
     - [Response.Command.Status](#mmc-info-Response-Command-Status)
     - [Response.Line.Carrier.State.State](#mmc-info-Response-Line-Carrier-State-State)
   
+- [mmc/layout.proto](#mmc_layout-proto)
+    - [Pose](#mmc-layout-Pose)
+    - [Request](#mmc-layout-Request)
+    - [Request.Layout](#mmc-layout-Request-Layout)
+    - [Request.Layout.Ids](#mmc-layout-Request-Layout-Ids)
+    - [Response](#mmc-layout-Response)
+    - [Response.Layout](#mmc-layout-Response-Layout)
+    - [Response.Layout.Carrier](#mmc-layout-Response-Layout-Carrier)
+    - [Response.Layout.Line](#mmc-layout-Response-Layout-Line)
+    - [Response.Layout.Shuttle](#mmc-layout-Response-Layout-Shuttle)
+  
+    - [Request.Error](#mmc-layout-Request-Error)
+  
 - [Scalar Value Types](#scalar-value-types)
 
 
@@ -97,6 +110,7 @@ type.
 | core | [core.Request](#mmc-core-Request) |  | Core request. Used to retrieve information about the server or the configured track. |
 | command | [command.Request](#mmc-command-Request) |  | Command request. Used to send and manage commands to the server, which will execute commands on the connected track. |
 | info | [info.Request](#mmc-info-Request) |  | Info request. Used to retrieve information about track state or commands processed by the server. |
+| layout | [layout.Request](#mmc-layout-Request) |  | Layout request. Used to retrieve the position data of the track&#39;s lines and carriers. |
 
 
 
@@ -116,6 +130,7 @@ type.
 | command | [command.Response](#mmc-command-Response) |  | Command response. |
 | info | [info.Response](#mmc-info-Response) |  | Info Response. |
 | request_error | [Request.Error](#mmc-Request-Error) |  | Top-level request error. This error field will be returned only if the top-level request could not be handled properly. Otherwise, response kinds may contain more specific error codes. |
+| layout | [layout.Response](#mmc-layout-Response) |  | Layout response. |
 
 
 
@@ -1150,6 +1165,190 @@ List of IDs. At least one ID must be provided.
 | CARRIER_STATE_INITIALIZE_COMPLETED | 6 | Carrier initialization completed. May now be used for normal operation. |
 | CARRIER_STATE_PULLING | 9 | Carrier is being pulled by axis. Must not be used until pull is completed. |
 | CARRIER_STATE_OVERCURRENT | 11 | Overcurrent detected in carrier axis motor. Carrier movement has been canceled. |
+
+
+ 
+
+ 
+
+ 
+
+
+
+<a name="mmc_layout-proto"></a>
+<p align="right"><a href="#top">Top</a></p>
+
+## mmc/layout.proto
+
+
+
+<a name="mmc-layout-Pose"></a>
+
+### Pose
+Pose in the layout&#39;s global frame, as seen from above: x points to the
+right, y points down. Units are millimeters and degrees.
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| x | [float](#float) |  | Millimeters, positive to the right. |
+| y | [float](#float) |  | Millimeters, positive downward. |
+| rotation | [float](#float) |  | Degrees, clockwise positive, 0 points along &#43;x. Normalized to [0, 360). |
+
+
+
+
+
+
+<a name="mmc-layout-Request"></a>
+
+### Request
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| layout | [Request.Layout](#mmc-layout-Request-Layout) |  | Layout request. Get the current layout of the selected lines. |
+
+
+
+
+
+
+<a name="mmc-layout-Request-Layout"></a>
+
+### Request.Layout
+Request the current layout of the selected lines. At least one
+`layout_*` flag must be set.
+
+Expected response: `mmc.Response.body.layout.body.layout`
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| lines | [uint32](#uint32) | repeated | Line ID(s). Select line(s) whose layout will be retrieved. At least one line ID must be provided. |
+| layout_line | [bool](#bool) |  | Retrieve the pose and length of each selected line. |
+| layout_carrier | [bool](#bool) |  | Retrieve the pose of the carriers on the selected lines. |
+| layout_shuttle | [bool](#bool) |  | Retrieve the shuttle information of the selected lines. |
+| carriers | [Request.Layout.Ids](#mmc-layout-Request-Layout-Ids) |  | Retrieve only these carriers, on every selected line. Requires `layout_carrier`. Carrier IDs not currently on a line are skipped. |
+
+
+
+
+
+
+<a name="mmc-layout-Request-Layout-Ids"></a>
+
+### Request.Layout.Ids
+List of IDs. At least one ID must be provided.
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| ids | [uint32](#uint32) | repeated |  |
+
+
+
+
+
+
+<a name="mmc-layout-Response"></a>
+
+### Response
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| layout | [Response.Layout](#mmc-layout-Response-Layout) |  | Layout of the requested lines. |
+| request_error | [Request.Error](#mmc-layout-Request-Error) |  | Layout request error. This error field will be returned if the provided layout request could not be handled properly. |
+
+
+
+
+
+
+<a name="mmc-layout-Response-Layout"></a>
+
+### Response.Layout
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| lines | [Response.Layout.Line](#mmc-layout-Response-Layout-Line) | repeated | Requested lines, in the order of the request. |
+
+
+
+
+
+
+<a name="mmc-layout-Response-Layout-Carrier"></a>
+
+### Response.Layout.Carrier
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| id | [uint32](#uint32) |  | Carrier ID, unique within its line. |
+| pose | [Pose](#mmc-layout-Pose) |  | Current pose of the carrier&#39;s center. Its rotation equals the rotation of its line. |
+
+
+
+
+
+
+<a name="mmc-layout-Response-Layout-Line"></a>
+
+### Response.Layout.Line
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| id | [uint32](#uint32) |  | Line ID, as in `mmc.core.Response.TrackConfig.Line.id`. |
+| pose | [Pose](#mmc-layout-Pose) |  | Current pose of the line&#39;s start. The line extends `length` along the direction of `rotation`. Present if `layout_line` was requested. |
+| length | [float](#float) |  | Line length in millimeters, i.e. its axes times its axis length. Set if `layout_line` was requested. |
+| carriers | [Response.Layout.Carrier](#mmc-layout-Response-Layout-Carrier) | repeated | Filled if `layout_carrier` was requested. |
+| shuttle | [Response.Layout.Shuttle](#mmc-layout-Response-Layout-Shuttle) |  | Present if `layout_shuttle` was requested and this line is carried by a shuttle. |
+
+
+
+
+
+
+<a name="mmc-layout-Response-Layout-Shuttle"></a>
+
+### Response.Layout.Shuttle
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| static_line | [uint32](#uint32) |  | ID of the line the shuttle carrier travels on (static line). |
+| carrier | [uint32](#uint32) |  | ID of the shuttle carrier on the static line. |
+| detected | [bool](#bool) |  | Whether the shuttle carrier is currently detected. If false, the dynamic line shows its last known pose, or its configured pose if the carrier was never detected. |
+
+
+
+
+
+ 
+
+
+<a name="mmc-layout-Request-Error"></a>
+
+### Request.Error
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| LAYOUT_REQUEST_ERROR_UNSPECIFIED | 0 | This error code is unused, and will never be returned. It is reserved as the default error code according to protobuf specification. |
+| LAYOUT_REQUEST_ERROR_INVALID_LINE | 1 | Invalid line ID provided. Ensure that line ID exists in track configuration. |
+| LAYOUT_REQUEST_ERROR_MISSING_PARAMETER | 2 | Request is missing a required parameter. |
+| LAYOUT_REQUEST_ERROR_INVALID_CARRIER | 3 | Invalid carrier ID provided. Ensure that carrier ID is within range. |
+| LAYOUT_REQUEST_ERROR_DISABLED | 4 | The server runs without a layout, no layout.json5 was found. This is checked before all other errors. |
 
 
  
