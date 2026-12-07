@@ -2,10 +2,8 @@ syntax = "proto3";
 package mmc.layout;
 
 message Request {
-  oneof body {
-    // Layout request. Get the current layout of the selected lines.
-    Layout layout = 1;
-  }
+  // Layout request. Get the current layout of the selected lines.
+  Layout layout = 1;
 
   // Request the current layout of the selected lines. At least one
   // `layout_*` flag must be set.
@@ -23,11 +21,10 @@ message Request {
     // Retrieve the shuttle information of the selected lines.
     bool layout_shuttle = 5;
 
-    oneof filter {
-      // Retrieve only these carriers, on every selected line. Requires
-      // `layout_carrier`. Carrier IDs not currently on a line are skipped.
-      Ids carriers = 2;
-    }
+
+    // Retrieve only these carriers, on every selected line. Requires
+    // `layout_carrier`. Carrier IDs not currently on a line are skipped.
+    Ids carriers = 2;
 
     // List of IDs. At least one ID must be provided.
     message Ids {
