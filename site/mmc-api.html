@@ -594,6 +594,34 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#layout-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout Request
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Layout Request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#request-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -932,6 +960,34 @@
     <span class="md-ellipsis">
       
         Request Track State
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layout-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout Request
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Layout Request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#request-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request Layout
       
     </span>
   </a>
@@ -1894,6 +1950,114 @@
 <a id="__codelineno-31-27" name="__codelineno-31-27" href="#__codelineno-31-27"></a>            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Invalid Response&quot;</span><span class="p">)</span>
 <a id="__codelineno-31-28" name="__codelineno-31-28" href="#__codelineno-31-28"></a>    <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-31-29" name="__codelineno-31-29" href="#__codelineno-31-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Invalid Response&quot;</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<h3 id="layout-request">Layout Request</h3>
+<h4 id="request-layout"><a href="protocol-documentation.html#requestlayout">Request Layout</a></h4>
+<div class="admonition info">
+<p class="admonition-title">Info</p>
+<p>The layout is optional. A server running without <code>layout.json5</code> returns <code>LAYOUT_REQUEST_ERROR_DISABLED</code> for every layout request.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Request line and carrier poses</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<ul>
+<li>A line's <code>pose</code> and <code>length</code> are only set if <code>layout_line</code> is enabled, and its <code>carriers</code> are only filled if <code>layout_carrier</code> is enabled.</li>
+<li>Positions are in millimeters and rotations in degrees, seen from above: x points right, y points down, and rotation is clockwise. See <a href="protocol-documentation.html#pose">Pose</a>.</li>
+<li>Set <code>carriers</code> together with <code>layout_carrier</code> to retrieve only specific carriers.</li>
+</ul>
+</div>
+<div class="tabbed-set tabbed-alternate" data-tabs="17:2"><input checked="checked" id="__tabbed_17_1" name="__tabbed_17" type="radio" /><input id="__tabbed_17_2" name="__tabbed_17" type="radio" /><div class="tabbed-labels"><label for="__tabbed_17_1">zig</label><label for="__tabbed_17_2">python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="kr">const</span><span class="w"> </span><span class="n">api</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">@import</span><span class="p">(</span><span class="s">&quot;mmc-api&quot;</span><span class="p">);</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="k">fn</span><span class="w"> </span><span class="n">lineLayout</span><span class="p">(</span><span class="n">line</span><span class="o">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="o">!</span><span class="kt">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">    </span><span class="kr">var</span><span class="w"> </span><span class="n">line_ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="kt">u32</span><span class="p">{</span><span class="n">line</span><span class="p">};</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="w">    </span><span class="kr">const</span><span class="w"> </span><span class="n">request</span><span class="o">:</span><span class="w"> </span><span class="n">api</span><span class="p">.</span><span class="n">protobuf</span><span class="p">.</span><span class="n">mmc</span><span class="p">.</span><span class="n">Request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.{</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="w">        </span><span class="p">.</span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.{</span>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="w">            </span><span class="p">.</span><span class="n">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.{</span>
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="w">                </span><span class="p">.</span><span class="n">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.{</span>
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="w">                    </span><span class="p">.</span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">fromOwnedSlice</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line_ids</span><span class="p">),</span>
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="w">                    </span><span class="p">.</span><span class="n">layout_line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="w">                    </span><span class="p">.</span><span class="n">layout_carrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="w">                </span><span class="p">},</span>
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="w">            </span><span class="p">},</span>
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="w">        </span><span class="p">},</span>
+<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a><span class="w">    </span><span class="p">};</span>
+<a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">encode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">writer</span><span class="p">.</span><span class="n">interface</span><span class="p">,</span><span class="w"> </span><span class="n">allocator</span><span class="p">);</span>
+<a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="n">interface</span><span class="p">.</span><span class="n">flush</span><span class="p">();</span>
+<a id="__codelineno-32-17" name="__codelineno-32-17" href="#__codelineno-32-17"></a><span class="w">    </span><span class="kr">var</span><span class="w"> </span><span class="n">decoded</span><span class="o">:</span><span class="w"> </span><span class="n">api</span><span class="p">.</span><span class="n">protobuf</span><span class="p">.</span><span class="n">mmc</span><span class="p">.</span><span class="n">Response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span><span class="w"> </span><span class="p">.</span><span class="n">decode</span><span class="p">(</span>
+<a id="__codelineno-32-18" name="__codelineno-32-18" href="#__codelineno-32-18"></a><span class="w">        </span><span class="o">&amp;</span><span class="n">reader</span><span class="p">.</span><span class="n">interface</span><span class="p">,</span>
+<a id="__codelineno-32-19" name="__codelineno-32-19" href="#__codelineno-32-19"></a><span class="w">        </span><span class="n">allocator</span><span class="p">,</span>
+<a id="__codelineno-32-20" name="__codelineno-32-20" href="#__codelineno-32-20"></a><span class="w">    </span><span class="p">);</span>
+<a id="__codelineno-32-21" name="__codelineno-32-21" href="#__codelineno-32-21"></a><span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="n">decoded</span><span class="p">.</span><span class="n">deinit</span><span class="p">(</span><span class="n">allocator</span><span class="p">);</span>
+<a id="__codelineno-32-22" name="__codelineno-32-22" href="#__codelineno-32-22"></a><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">decoded</span><span class="p">.</span><span class="n">body</span><span class="w"> </span><span class="k">orelse</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">error</span><span class="p">.</span><span class="n">InvalidResponse</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-23" name="__codelineno-32-23" href="#__codelineno-32-23"></a><span class="w">        </span><span class="p">.</span><span class="n">layout</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">|</span><span class="n">layout_resp</span><span class="o">|</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">layout_resp</span><span class="p">.</span><span class="n">body</span><span class="w"> </span><span class="k">orelse</span>
+<a id="__codelineno-32-24" name="__codelineno-32-24" href="#__codelineno-32-24"></a><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="k">error</span><span class="p">.</span><span class="n">InvalidResponse</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-25" name="__codelineno-32-25" href="#__codelineno-32-25"></a><span class="w">            </span><span class="p">.</span><span class="n">layout</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">|</span><span class="n">layout</span><span class="o">|</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">layout</span><span class="p">.</span><span class="n">lines</span><span class="p">.</span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="n">l</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-26" name="__codelineno-32-26" href="#__codelineno-32-26"></a><span class="w">                </span><span class="kr">const</span><span class="w"> </span><span class="n">pose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">pose</span><span class="w"> </span><span class="k">orelse</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">error</span><span class="p">.</span><span class="n">InvalidResponse</span><span class="p">;</span>
+<a id="__codelineno-32-27" name="__codelineno-32-27" href="#__codelineno-32-27"></a><span class="w">                </span><span class="n">std</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">info</span><span class="p">(</span>
+<a id="__codelineno-32-28" name="__codelineno-32-28" href="#__codelineno-32-28"></a><span class="w">                    </span><span class="s">&quot;Line {}: x={d} y={d} rotation={d} length={d}&quot;</span><span class="p">,</span>
+<a id="__codelineno-32-29" name="__codelineno-32-29" href="#__codelineno-32-29"></a><span class="w">                    </span><span class="p">.{</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">pose</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">pose</span><span class="p">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">pose</span><span class="p">.</span><span class="n">rotation</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">length</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-32-30" name="__codelineno-32-30" href="#__codelineno-32-30"></a><span class="w">                </span><span class="p">);</span>
+<a id="__codelineno-32-31" name="__codelineno-32-31" href="#__codelineno-32-31"></a><span class="w">                </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">l</span><span class="p">.</span><span class="n">carriers</span><span class="p">.</span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="n">carrier</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-32" name="__codelineno-32-32" href="#__codelineno-32-32"></a><span class="w">                    </span><span class="kr">const</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">carrier</span><span class="p">.</span><span class="n">pose</span><span class="w"> </span><span class="k">orelse</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<a id="__codelineno-32-33" name="__codelineno-32-33" href="#__codelineno-32-33"></a><span class="w">                    </span><span class="n">std</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">info</span><span class="p">(</span>
+<a id="__codelineno-32-34" name="__codelineno-32-34" href="#__codelineno-32-34"></a><span class="w">                        </span><span class="s">&quot;Carrier {}: x={d} y={d}&quot;</span><span class="p">,</span>
+<a id="__codelineno-32-35" name="__codelineno-32-35" href="#__codelineno-32-35"></a><span class="w">                        </span><span class="p">.{</span><span class="w"> </span><span class="n">carrier</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-32-36" name="__codelineno-32-36" href="#__codelineno-32-36"></a><span class="w">                    </span><span class="p">);</span>
+<a id="__codelineno-32-37" name="__codelineno-32-37" href="#__codelineno-32-37"></a><span class="w">                </span><span class="p">}</span>
+<a id="__codelineno-32-38" name="__codelineno-32-38" href="#__codelineno-32-38"></a><span class="w">            </span><span class="p">},</span>
+<a id="__codelineno-32-39" name="__codelineno-32-39" href="#__codelineno-32-39"></a><span class="w">            </span><span class="p">.</span><span class="n">request_error</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">|</span><span class="n">req_err</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-40" name="__codelineno-32-40" href="#__codelineno-32-40"></a><span class="w">                </span><span class="n">std</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">&quot;{t}&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">.{</span><span class="n">req_err</span><span class="p">});</span>
+<a id="__codelineno-32-41" name="__codelineno-32-41" href="#__codelineno-32-41"></a><span class="w">            </span><span class="p">},</span>
+<a id="__codelineno-32-42" name="__codelineno-32-42" href="#__codelineno-32-42"></a><span class="w">        </span><span class="p">},</span>
+<a id="__codelineno-32-43" name="__codelineno-32-43" href="#__codelineno-32-43"></a><span class="w">        </span><span class="p">.</span><span class="n">request_error</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">|</span><span class="n">req_err</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-44" name="__codelineno-32-44" href="#__codelineno-32-44"></a><span class="w">            </span><span class="n">std</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">err</span><span class="p">(</span><span class="s">&quot;{t}&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">.{</span><span class="n">req_err</span><span class="p">});</span>
+<a id="__codelineno-32-45" name="__codelineno-32-45" href="#__codelineno-32-45"></a><span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-32-46" name="__codelineno-32-46" href="#__codelineno-32-46"></a><span class="w">        </span><span class="p">},</span>
+<a id="__codelineno-32-47" name="__codelineno-32-47" href="#__codelineno-32-47"></a><span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">error</span><span class="p">.</span><span class="n">InvalidResponse</span><span class="p">,</span>
+<a id="__codelineno-32-48" name="__codelineno-32-48" href="#__codelineno-32-48"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-32-49" name="__codelineno-32-49" href="#__codelineno-32-49"></a><span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mmc_pb2</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mmc</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">lineLayout</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>    <span class="c1"># Creating a request message</span>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>    <span class="n">request</span> <span class="o">=</span> <span class="n">mmc</span><span class="o">.</span><span class="n">Request</span><span class="p">()</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>    <span class="n">request</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>    <span class="n">request</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout_line</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>    <span class="n">request</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout_carrier</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>    <span class="c1"># Parsing the response</span>
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>    <span class="n">msg</span> <span class="o">=</span> <span class="n">mmc</span><span class="o">.</span><span class="n">Response</span><span class="p">()</span>
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>    <span class="n">msg</span><span class="o">.</span><span class="n">ParseFromString</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>    <span class="c1"># Validate and use the response accordingly</span>
+<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>    <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">WhichOneof</span><span class="p">(</span><span class="s2">&quot;body&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;request_error&quot;</span><span class="p">:</span>
+<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Request Error&quot;</span><span class="p">,</span> <span class="n">mmc</span><span class="o">.</span><span class="n">Request</span><span class="o">.</span><span class="n">Error</span><span class="o">.</span><span class="n">Name</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">request_error</span><span class="p">))</span>
+<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>    <span class="k">elif</span> <span class="n">msg</span><span class="o">.</span><span class="n">WhichOneof</span><span class="p">(</span><span class="s2">&quot;body&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;layout&quot;</span><span class="p">:</span>
+<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>        <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">WhichOneof</span><span class="p">(</span><span class="s2">&quot;body&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;request_error&quot;</span><span class="p">:</span>
+<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>            <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>                <span class="s2">&quot;Request Error&quot;</span><span class="p">,</span>
+<a id="__codelineno-33-19" name="__codelineno-33-19" href="#__codelineno-33-19"></a>                <span class="n">mmc</span><span class="o">.</span><span class="n">mmc_dot_layout__pb2</span><span class="o">.</span><span class="n">Request</span><span class="o">.</span><span class="n">Error</span><span class="o">.</span><span class="n">Name</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">request_error</span><span class="p">),</span>
+<a id="__codelineno-33-20" name="__codelineno-33-20" href="#__codelineno-33-20"></a>            <span class="p">)</span>
+<a id="__codelineno-33-21" name="__codelineno-33-21" href="#__codelineno-33-21"></a>        <span class="k">elif</span> <span class="n">msg</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">WhichOneof</span><span class="p">(</span><span class="s2">&quot;body&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;layout&quot;</span><span class="p">:</span>
+<a id="__codelineno-33-22" name="__codelineno-33-22" href="#__codelineno-33-22"></a>            <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">msg</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">lines</span><span class="p">:</span>
+<a id="__codelineno-33-23" name="__codelineno-33-23" href="#__codelineno-33-23"></a>                <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-33-24" name="__codelineno-33-24" href="#__codelineno-33-24"></a>                    <span class="sa">f</span><span class="s2">&quot;Line </span><span class="si">{</span><span class="n">l</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: x=</span><span class="si">{</span><span class="n">l</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">x</span><span class="si">}</span><span class="s2"> y=</span><span class="si">{</span><span class="n">l</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">y</span><span class="si">}</span><span class="s2"> &quot;</span>
+<a id="__codelineno-33-25" name="__codelineno-33-25" href="#__codelineno-33-25"></a>                    <span class="sa">f</span><span class="s2">&quot;rotation=</span><span class="si">{</span><span class="n">l</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">rotation</span><span class="si">}</span><span class="s2"> length=</span><span class="si">{</span><span class="n">l</span><span class="o">.</span><span class="n">length</span><span class="si">}</span><span class="s2">&quot;</span>
+<a id="__codelineno-33-26" name="__codelineno-33-26" href="#__codelineno-33-26"></a>                <span class="p">)</span>
+<a id="__codelineno-33-27" name="__codelineno-33-27" href="#__codelineno-33-27"></a>                <span class="k">for</span> <span class="n">carrier</span> <span class="ow">in</span> <span class="n">l</span><span class="o">.</span><span class="n">carriers</span><span class="p">:</span>
+<a id="__codelineno-33-28" name="__codelineno-33-28" href="#__codelineno-33-28"></a>                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Carrier </span><span class="si">{</span><span class="n">carrier</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: x=</span><span class="si">{</span><span class="n">carrier</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">x</span><span class="si">}</span><span class="s2"> y=</span><span class="si">{</span><span class="n">carrier</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">y</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="__codelineno-33-29" name="__codelineno-33-29" href="#__codelineno-33-29"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-33-30" name="__codelineno-33-30" href="#__codelineno-33-30"></a>            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Invalid Response&quot;</span><span class="p">)</span>
+<a id="__codelineno-33-31" name="__codelineno-33-31" href="#__codelineno-33-31"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-33-32" name="__codelineno-33-32" href="#__codelineno-33-32"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Invalid Response&quot;</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>

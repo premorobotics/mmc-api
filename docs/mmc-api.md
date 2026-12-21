@@ -817,3 +817,101 @@ This section demonstrates how to construct and encode a request for transmission
                 print("Invalid Response")
 
         ```
+
+### Layout Request
+#### [Request Layout](protocol-documentation.md#requestlayout)
+!!! info
+    The layout is optional. A server running without `layout.json5` returns `LAYOUT_REQUEST_ERROR_DISABLED` for every layout request.
+
+!!! example "Request line and carrier poses"
+    !!! tip
+        * A line's `pose` and `length` are only set if `layout_line` is enabled, and its `carriers` are only filled if `layout_carrier` is enabled.
+        * Positions are in millimeters and rotations in degrees, seen from above: x points right, y points down, and rotation is clockwise. See [Pose](protocol-documentation.md#pose).
+        * Set `carriers` together with `layout_carrier` to retrieve only specific carriers.
+    === "zig"
+        ```zig
+        const api = @import("mmc-api");
+        fn lineLayout(line: u32) !void {
+            var line_ids = [1]u32{line};
+            const request: api.protobuf.mmc.Request = .{
+                .body = .{
+                    .layout = .{
+                        .layout = .{
+                            .lines = .fromOwnedSlice(&line_ids),
+                            .layout_line = true,
+                            .layout_carrier = true,
+                        },
+                    },
+                },
+            };
+            try request.encode(&writer.interface, allocator);
+            try writer.interface.flush();
+            var decoded: api.protobuf.mmc.Response = try .decode(
+                &reader.interface,
+                allocator,
+            );
+            defer decoded.deinit(allocator);
+            switch (decoded.body orelse return error.InvalidResponse) {
+                .layout => |layout_resp| switch (layout_resp.body orelse
+                    return error.InvalidResponse) {
+                    .layout => |layout| for (layout.lines.items) |l| {
+                        const pose = l.pose orelse return error.InvalidResponse;
+                        std.log.info(
+                            "Line {}: x={d} y={d} rotation={d} length={d}",
+                            .{ l.id, pose.x, pose.y, pose.rotation, l.length },
+                        );
+                        for (l.carriers.items) |carrier| {
+                            const c = carrier.pose orelse continue;
+                            std.log.info(
+                                "Carrier {}: x={d} y={d}",
+                                .{ carrier.id, c.x, c.y },
+                            );
+                        }
+                    },
+                    .request_error => |req_err| {
+                        std.log.err("{t}", .{req_err});
+                    },
+                },
+                .request_error => |req_err| {
+                    std.log.err("{t}", .{req_err});
+                    return;
+                },
+                else => return error.InvalidResponse,
+            }
+        }
+        ```
+    === "python"
+        ```python
+        import mmc_pb2 as mmc
+        def lineLayout(line):
+            # Creating a request message
+            request = mmc.Request()
+            request.layout.layout.lines.append(line)
+            request.layout.layout.layout_line = True
+            request.layout.layout.layout_carrier = True
+
+            # Parsing the response
+            msg = mmc.Response()
+            msg.ParseFromString(response)
+            # Validate and use the response accordingly
+            if msg.WhichOneof("body") == "request_error":
+                print("Request Error", mmc.Request.Error.Name(msg.request_error))
+            elif msg.WhichOneof("body") == "layout":
+                if msg.layout.WhichOneof("body") == "request_error":
+                    print(
+                        "Request Error",
+                        mmc.mmc_dot_layout__pb2.Request.Error.Name(msg.layout.request_error),
+                    )
+                elif msg.layout.WhichOneof("body") == "layout":
+                    for l in msg.layout.layout.lines:
+                        print(
+                            f"Line {l.id}: x={l.pose.x} y={l.pose.y} "
+                            f"rotation={l.pose.rotation} length={l.length}"
+                        )
+                        for carrier in l.carriers:
+                            print(f"Carrier {carrier.id}: x={carrier.pose.x} y={carrier.pose.y}")
+                else:
+                    print("Invalid Response")
+            else:
+                print("Invalid Response")
+        ```
