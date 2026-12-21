@@ -2,14 +2,14 @@ syntax = "proto3";
 package mmc.layout;
 
 message Request {
-  // Layout request. Get the current layout of the selected lines.
-  Layout layout = 1;
+  // Track layout request. Get the current layout of the selected lines.
+  Track track = 1;
 
   // Request the current layout of the selected lines. At least one
   // `layout_*` flag must be set.
   //
-  // Expected response: `mmc.Response.body.layout.body.layout`
-  message Layout {
+  // Expected response: `mmc.Response.body.layout.body.track`
+  message Track {
     // Line ID(s). Select line(s) whose layout will be retrieved. At least one
     // line ID must be provided.
     repeated uint32 lines = 1;
@@ -53,13 +53,13 @@ message Request {
 message Response {
   oneof body {
     // Layout of the requested lines.
-    Layout layout = 1;
+    Track track = 1;
     // Layout request error. This error field will be returned if the
     // provided layout request could not be handled properly.
     Request.Error request_error = 2;
   }
 
-  message Layout {
+  message Track {
     // Requested lines, in the order of the request.
     repeated Line lines = 1;
 

@@ -6,10 +6,10 @@ const protobuf = @import("protobuf");
 const fd = protobuf.fd;
 
 pub const Request = struct {
-    layout: ?Request.Layout = null,
+    track: ?Request.Track = null,
 
     pub const _desc_table = .{
-        .layout = fd(1, .submessage),
+        .track = fd(1, .submessage),
     };
 
     pub const Error = enum(i32) {
@@ -24,13 +24,13 @@ pub const Request = struct {
     /// Request the current layout of the selected lines. At least one
     /// `layout_*` flag must be set.
     ///
-    /// Expected response: `mmc.Response.body.layout.body.layout`
-    pub const Layout = struct {
+    /// Expected response: `mmc.Response.body.layout.body.track`
+    pub const Track = struct {
         lines: std.ArrayList(u32) = .empty,
         layout_line: bool = false,
         layout_carrier: bool = false,
         layout_shuttle: bool = false,
-        carriers: ?Request.Layout.Ids = null,
+        carriers: ?Request.Track.Ids = null,
 
         pub const _desc_table = .{
             .lines = fd(1, .{ .packed_repeated = .{ .scalar = .uint32 } }),
@@ -241,14 +241,14 @@ pub const Response = struct {
     body: ?body_union = null,
 
     pub const _body_case = enum {
-        layout,
+        track,
         request_error,
     };
     pub const body_union = union(_body_case) {
-        layout: Response.Layout,
+        track: Response.Track,
         request_error: Request.Error,
         pub const _desc_table = .{
-            .layout = fd(1, .submessage),
+            .track = fd(1, .submessage),
             .request_error = fd(2, .@"enum"),
         };
     };
@@ -257,8 +257,8 @@ pub const Response = struct {
         .body = fd(null, .{ .oneof = body_union }),
     };
 
-    pub const Layout = struct {
-        lines: std.ArrayList(Response.Layout.Line) = .empty,
+    pub const Track = struct {
+        lines: std.ArrayList(Response.Track.Line) = .empty,
 
         pub const _desc_table = .{
             .lines = fd(1, .{ .repeated = .submessage }),
@@ -268,8 +268,8 @@ pub const Response = struct {
             id: u32 = 0,
             pose: ?Pose = null,
             length: f32 = 0,
-            carriers: std.ArrayList(Response.Layout.Carrier) = .empty,
-            shuttle: ?Response.Layout.Shuttle = null,
+            carriers: std.ArrayList(Response.Track.Carrier) = .empty,
+            shuttle: ?Response.Track.Shuttle = null,
 
             pub const _desc_table = .{
                 .id = fd(1, .{ .scalar = .uint32 }),

@@ -12,28 +12,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carriers. Requires a `layout.json5` next to the server's `config.json5`.
 ```
 mmc.Request.layout
-mmc.layout.Request.Layout.lines
-mmc.layout.Request.Layout.layout_line
-mmc.layout.Request.Layout.layout_carrier
-mmc.layout.Request.Layout.layout_shuttle
-mmc.layout.Request.Layout.carriers
+mmc.layout.Request.track
+mmc.layout.Request.Track.lines
+mmc.layout.Request.Track.layout_line
+mmc.layout.Request.Track.layout_carrier
+mmc.layout.Request.Track.layout_shuttle
+mmc.layout.Request.Track.carriers
 ```
 
 - Layout response
 ```
 mmc.Response.layout
+mmc.layout.Response.track
 mmc.layout.Response.request_error
-mmc.layout.Response.Layout.lines
-mmc.layout.Response.Layout.Line.id
-mmc.layout.Response.Layout.Line.pose
-mmc.layout.Response.Layout.Line.length
-mmc.layout.Response.Layout.Line.carriers
-mmc.layout.Response.Layout.Line.shuttle
-mmc.layout.Response.Layout.Carrier.id
-mmc.layout.Response.Layout.Carrier.pose
-mmc.layout.Response.Layout.Shuttle.static_line
-mmc.layout.Response.Layout.Shuttle.carrier
-mmc.layout.Response.Layout.Shuttle.detected
+mmc.layout.Response.Track.lines
+mmc.layout.Response.Track.Line.id
+mmc.layout.Response.Track.Line.pose
+mmc.layout.Response.Track.Line.length
+mmc.layout.Response.Track.Line.carriers
+mmc.layout.Response.Track.Line.shuttle
+mmc.layout.Response.Track.Carrier.id
+mmc.layout.Response.Track.Carrier.pose
+mmc.layout.Response.Track.Shuttle.static_line
+mmc.layout.Response.Track.Shuttle.carrier
+mmc.layout.Response.Track.Shuttle.detected
 mmc.layout.Pose
 ```
 

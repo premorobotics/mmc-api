@@ -890,29 +890,31 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <p>Layout request to retrieve the position data of the track's lines and
   carriers. Requires a <code>layout.json5</code> next to the server's <code>config.json5</code>.
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mmc.Request.layout
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mmc.layout.Request.Layout.lines
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mmc.layout.Request.Layout.layout_line
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mmc.layout.Request.Layout.layout_carrier
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mmc.layout.Request.Layout.layout_shuttle
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>mmc.layout.Request.Layout.carriers
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mmc.layout.Request.track
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mmc.layout.Request.Track.lines
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mmc.layout.Request.Track.layout_line
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mmc.layout.Request.Track.layout_carrier
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>mmc.layout.Request.Track.layout_shuttle
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>mmc.layout.Request.Track.carriers
 </code></pre></div></p>
 </li>
 <li>
 <p>Layout response
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mmc.Response.layout
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mmc.layout.Response.request_error
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mmc.layout.Response.Layout.lines
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>mmc.layout.Response.Layout.Line.id
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>mmc.layout.Response.Layout.Line.pose
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>mmc.layout.Response.Layout.Line.length
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>mmc.layout.Response.Layout.Line.carriers
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>mmc.layout.Response.Layout.Line.shuttle
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>mmc.layout.Response.Layout.Carrier.id
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>mmc.layout.Response.Layout.Carrier.pose
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>mmc.layout.Response.Layout.Shuttle.static_line
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>mmc.layout.Response.Layout.Shuttle.carrier
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>mmc.layout.Response.Layout.Shuttle.detected
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>mmc.layout.Pose
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mmc.layout.Response.track
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mmc.layout.Response.request_error
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>mmc.layout.Response.Track.lines
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>mmc.layout.Response.Track.Line.id
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>mmc.layout.Response.Track.Line.pose
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>mmc.layout.Response.Track.Line.length
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>mmc.layout.Response.Track.Line.carriers
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>mmc.layout.Response.Track.Line.shuttle
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>mmc.layout.Response.Track.Carrier.id
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>mmc.layout.Response.Track.Carrier.pose
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>mmc.layout.Response.Track.Shuttle.static_line
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>mmc.layout.Response.Track.Shuttle.carrier
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>mmc.layout.Response.Track.Shuttle.detected
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>mmc.layout.Pose
 </code></pre></div></p>
 </li>
 <li>

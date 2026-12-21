@@ -77,13 +77,13 @@
 - [mmc/layout.proto](#mmc_layout-proto)
     - [Pose](#mmc-layout-Pose)
     - [Request](#mmc-layout-Request)
-    - [Request.Layout](#mmc-layout-Request-Layout)
-    - [Request.Layout.Ids](#mmc-layout-Request-Layout-Ids)
+    - [Request.Track](#mmc-layout-Request-Track)
+    - [Request.Track.Ids](#mmc-layout-Request-Track-Ids)
     - [Response](#mmc-layout-Response)
-    - [Response.Layout](#mmc-layout-Response-Layout)
-    - [Response.Layout.Carrier](#mmc-layout-Response-Layout-Carrier)
-    - [Response.Layout.Line](#mmc-layout-Response-Layout-Line)
-    - [Response.Layout.Shuttle](#mmc-layout-Response-Layout-Shuttle)
+    - [Response.Track](#mmc-layout-Response-Track)
+    - [Response.Track.Carrier](#mmc-layout-Response-Track-Carrier)
+    - [Response.Track.Line](#mmc-layout-Response-Track-Line)
+    - [Response.Track.Shuttle](#mmc-layout-Response-Track-Shuttle)
   
     - [Request.Error](#mmc-layout-Request-Error)
   
@@ -1208,20 +1208,20 @@ right, y points down. Units are millimeters and degrees.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| layout | [Request.Layout](#mmc-layout-Request-Layout) |  | Layout request. Get the current layout of the selected lines. |
+| track | [Request.Track](#mmc-layout-Request-Track) |  | Track layout request. Get the current layout of the selected lines. |
 
 
 
 
 
 
-<a name="mmc-layout-Request-Layout"></a>
+<a name="mmc-layout-Request-Track"></a>
 
-### Request.Layout
+### Request.Track
 Request the current layout of the selected lines. At least one
 `layout_*` flag must be set.
 
-Expected response: `mmc.Response.body.layout.body.layout`
+Expected response: `mmc.Response.body.layout.body.track`
 
 
 | Field | Type | Label | Description |
@@ -1230,16 +1230,16 @@ Expected response: `mmc.Response.body.layout.body.layout`
 | layout_line | [bool](#bool) |  | Retrieve the pose and length of each selected line. |
 | layout_carrier | [bool](#bool) |  | Retrieve the pose of the carriers on the selected lines. |
 | layout_shuttle | [bool](#bool) |  | Retrieve the shuttle information of the selected lines. |
-| carriers | [Request.Layout.Ids](#mmc-layout-Request-Layout-Ids) |  | Retrieve only these carriers, on every selected line. Requires `layout_carrier`. Carrier IDs not currently on a line are skipped. |
+| carriers | [Request.Track.Ids](#mmc-layout-Request-Track-Ids) |  | Retrieve only these carriers, on every selected line. Requires `layout_carrier`. Carrier IDs not currently on a line are skipped. |
 
 
 
 
 
 
-<a name="mmc-layout-Request-Layout-Ids"></a>
+<a name="mmc-layout-Request-Track-Ids"></a>
 
-### Request.Layout.Ids
+### Request.Track.Ids
 List of IDs. At least one ID must be provided.
 
 
@@ -1260,7 +1260,7 @@ List of IDs. At least one ID must be provided.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| layout | [Response.Layout](#mmc-layout-Response-Layout) |  | Layout of the requested lines. |
+| track | [Response.Track](#mmc-layout-Response-Track) |  | Layout of the requested lines. |
 | request_error | [Request.Error](#mmc-layout-Request-Error) |  | Layout request error. This error field will be returned if the provided layout request could not be handled properly. |
 
 
@@ -1268,24 +1268,24 @@ List of IDs. At least one ID must be provided.
 
 
 
-<a name="mmc-layout-Response-Layout"></a>
+<a name="mmc-layout-Response-Track"></a>
 
-### Response.Layout
+### Response.Track
 
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| lines | [Response.Layout.Line](#mmc-layout-Response-Layout-Line) | repeated | Requested lines, in the order of the request. |
+| lines | [Response.Track.Line](#mmc-layout-Response-Track-Line) | repeated | Requested lines, in the order of the request. |
 
 
 
 
 
 
-<a name="mmc-layout-Response-Layout-Carrier"></a>
+<a name="mmc-layout-Response-Track-Carrier"></a>
 
-### Response.Layout.Carrier
+### Response.Track.Carrier
 
 
 
@@ -1299,9 +1299,9 @@ List of IDs. At least one ID must be provided.
 
 
 
-<a name="mmc-layout-Response-Layout-Line"></a>
+<a name="mmc-layout-Response-Track-Line"></a>
 
-### Response.Layout.Line
+### Response.Track.Line
 
 
 
@@ -1310,17 +1310,17 @@ List of IDs. At least one ID must be provided.
 | id | [uint32](#uint32) |  | Line ID, as in `mmc.core.Response.TrackConfig.Line.id`. |
 | pose | [Pose](#mmc-layout-Pose) |  | Current pose of the line&#39;s start. The line extends `length` along the direction of `rotation`. A line not placed in `layout.json5` is at the origin (0, 0, 0). Present if `layout_line` was requested. |
 | length | [float](#float) |  | Line length in millimeters, i.e. its axes times its axis length. Set if `layout_line` was requested. |
-| carriers | [Response.Layout.Carrier](#mmc-layout-Response-Layout-Carrier) | repeated | Filled if `layout_carrier` was requested. |
-| shuttle | [Response.Layout.Shuttle](#mmc-layout-Response-Layout-Shuttle) |  | Present if `layout_shuttle` was requested and this line is carried by a shuttle. |
+| carriers | [Response.Track.Carrier](#mmc-layout-Response-Track-Carrier) | repeated | Filled if `layout_carrier` was requested. |
+| shuttle | [Response.Track.Shuttle](#mmc-layout-Response-Track-Shuttle) |  | Present if `layout_shuttle` was requested and this line is carried by a shuttle. |
 
 
 
 
 
 
-<a name="mmc-layout-Response-Layout-Shuttle"></a>
+<a name="mmc-layout-Response-Track-Shuttle"></a>
 
-### Response.Layout.Shuttle
+### Response.Track.Shuttle
 
 
 

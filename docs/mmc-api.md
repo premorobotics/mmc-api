@@ -820,7 +820,7 @@ This section demonstrates how to construct and encode a request for transmission
         ```
 
 ### Layout Request
-#### [Request Layout](protocol-documentation.md#requestlayout)
+#### [Request Layout](protocol-documentation.md#mmc-layout-Request-Track)
 !!! info
     The layout is optional. A server running without `layout.json5` returns `LAYOUT_REQUEST_ERROR_DISABLED` for every layout request.
 
@@ -837,7 +837,7 @@ This section demonstrates how to construct and encode a request for transmission
             const request: api.protobuf.mmc.Request = .{
                 .body = .{
                     .layout = .{
-                        .layout = .{
+                        .track = .{
                             .lines = .fromOwnedSlice(&line_ids),
                             .layout_line = true,
                             .layout_carrier = true,
@@ -855,7 +855,7 @@ This section demonstrates how to construct and encode a request for transmission
             switch (decoded.body orelse return error.InvalidResponse) {
                 .layout => |layout_resp| switch (layout_resp.body orelse
                     return error.InvalidResponse) {
-                    .layout => |layout| for (layout.lines.items) |l| {
+                    .track => |track| for (track.lines.items) |l| {
                         const pose = l.pose orelse return error.InvalidResponse;
                         std.log.info(
                             "Line {}: x={d} y={d} rotation={d} length={d}",
@@ -887,9 +887,9 @@ This section demonstrates how to construct and encode a request for transmission
         def lineLayout(line):
             # Creating a request message
             request = mmc.Request()
-            request.layout.layout.lines.append(line)
-            request.layout.layout.layout_line = True
-            request.layout.layout.layout_carrier = True
+            request.layout.track.lines.append(line)
+            request.layout.track.layout_line = True
+            request.layout.track.layout_carrier = True
 
             # Parsing the response
             msg = mmc.Response()
@@ -903,8 +903,8 @@ This section demonstrates how to construct and encode a request for transmission
                         "Request Error",
                         mmc.mmc_dot_layout__pb2.Request.Error.Name(msg.layout.request_error),
                     )
-                elif msg.layout.WhichOneof("body") == "layout":
-                    for l in msg.layout.layout.lines:
+                elif msg.layout.WhichOneof("body") == "track":
+                    for l in msg.layout.track.lines:
                         print(
                             f"Line {l.id}: x={l.pose.x} y={l.pose.y} "
                             f"rotation={l.pose.rotation} length={l.length}"
