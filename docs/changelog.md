@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.2.0] - 2026-12-21
 
 ### Added
 - Layout request to retrieve the position data of the track's lines and
@@ -22,13 +22,28 @@ mmc.layout.Request.Layout.carriers
 - Layout response
 ```
 mmc.Response.layout
+mmc.layout.Response.request_error
+mmc.layout.Response.Layout.lines
+mmc.layout.Response.Layout.Line.id
 mmc.layout.Response.Layout.Line.pose
 mmc.layout.Response.Layout.Line.length
 mmc.layout.Response.Layout.Line.carriers
 mmc.layout.Response.Layout.Line.shuttle
+mmc.layout.Response.Layout.Carrier.id
+mmc.layout.Response.Layout.Carrier.pose
+mmc.layout.Response.Layout.Shuttle.static_line
+mmc.layout.Response.Layout.Shuttle.carrier
+mmc.layout.Response.Layout.Shuttle.detected
 mmc.layout.Pose
 ```
 
+- Layout request errors
+```
+mmc.layout.Request.Error.LAYOUT_REQUEST_ERROR_INVALID_LINE
+mmc.layout.Request.Error.LAYOUT_REQUEST_ERROR_MISSING_PARAMETER
+mmc.layout.Request.Error.LAYOUT_REQUEST_ERROR_INVALID_CARRIER
+mmc.layout.Request.Error.LAYOUT_REQUEST_ERROR_DISABLED
+```
 
 ## [3.1.0] - 2026-09-28
 ### Changed
