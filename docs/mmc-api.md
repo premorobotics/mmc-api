@@ -740,13 +740,14 @@ This section demonstrates how to construct and encode a request for transmission
         ```zig
         const api = @import("mmc-api");
         fn carrierState(line: u32, carrier: u32) !void {
+            var line_id = [1]u32{line};
             var carrier_id = [1]u32{carrier};
             const request: api.protobuf.mmc.Request = .{
                 .body = .{
                     .info = .{
                         .body = .{
                             .track = .{
-                                .line = line,
+                                .lines = .fromOwnedSlice(&line_id),
                                 .info_carrier_state = true,
                                 .filter = .{
                                     .carriers = .{
@@ -769,7 +770,7 @@ This section demonstrates how to construct and encode a request for transmission
                 .info => |info_resp| switch (info_resp.body orelse
                     return error.InvalidResponse) {
                     .track => |track_resp| {
-                        std.log.info("{}", .{track_resp.carrier_state.items[0]});
+                        std.log.info("{}", .{track_resp.lines.items[0].carrier_state.items[0]});
                     },
                     .request_error => |req_err| {
                         std.log.err("{t}", .{req_err});
@@ -790,7 +791,7 @@ This section demonstrates how to construct and encode a request for transmission
         def carrierState(line, carrier):
             # Creating a request message
             request = mmc.Request()
-            request.info.track.line = line
+            request.info.track.lines.append(line)
             request.info.track.info_carrier_state = True
             request.info.track.carriers.ids.append(carrier)
         
@@ -808,8 +809,8 @@ This section demonstrates how to construct and encode a request for transmission
                         mmc.mmc_dot_info__pb2.Request.Error.Name(msg.info.request_error),
                     )
                 elif msg.info.WhichOneof("body") == "track":
-                    assert len(msg.info.track.carrier_state) != 0
-                    carrier = msg.info.track.carrier_state[0]
+                    assert len(msg.info.track.lines[0].carrier_state) != 0
+                    carrier = msg.info.track.lines[0].carrier_state[0]
                     print(carrier)
                 else:
                     print("Invalid Response")
