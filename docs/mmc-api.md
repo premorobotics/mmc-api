@@ -827,7 +827,7 @@ This section demonstrates how to construct and encode a request for transmission
 !!! example "Request line and carrier poses"
     !!! tip
         * A line's `pose` and `length` are only set if `layout_line` is enabled, and its `carriers` are only filled if `layout_carrier` is enabled.
-        * Positions are in millimeters and rotations in degrees, seen from above: x points right, y points down, and rotation is clockwise. See [Pose](protocol-documentation.md#pose).
+        * Positions are in millimeters and rotations in degrees, seen from above: x points right, y points down, and rotation is clockwise. See [Pose](protocol-documentation.md#mmc-layout-Pose).
         * Set `carriers` together with `layout_carrier` to retrieve only specific carriers.
     === "zig"
         ```zig
@@ -855,13 +855,20 @@ This section demonstrates how to construct and encode a request for transmission
             switch (decoded.body orelse return error.InvalidResponse) {
                 .layout => |layout_resp| switch (layout_resp.body orelse
                     return error.InvalidResponse) {
-                    .track => |track| for (track.lines.items) |l| {
-                        const pose = l.pose orelse return error.InvalidResponse;
+                    .track => |track| for (track.lines.items) |line_layout| {
+                        const pose = line_layout.pose orelse
+                            return error.InvalidResponse;
                         std.log.info(
                             "Line {}: x={d} y={d} rotation={d} length={d}",
-                            .{ l.id, pose.x, pose.y, pose.rotation, l.length },
+                            .{
+                                line_layout.id,
+                                pose.x,
+                                pose.y,
+                                pose.rotation,
+                                line_layout.length,
+                            },
                         );
-                        for (l.carriers.items) |carrier| {
+                        for (line_layout.carriers.items) |carrier| {
                             const c = carrier.pose orelse continue;
                             std.log.info(
                                 "Carrier {}: x={d} y={d}",
@@ -884,10 +891,10 @@ This section demonstrates how to construct and encode a request for transmission
     === "python"
         ```python
         import mmc_pb2 as mmc
-        def lineLayout(line):
+        def lineLayout(line_id):
             # Creating a request message
             request = mmc.Request()
-            request.layout.track.lines.append(line)
+            request.layout.track.lines.append(line_id)
             request.layout.track.layout_line = True
             request.layout.track.layout_carrier = True
 
@@ -904,12 +911,12 @@ This section demonstrates how to construct and encode a request for transmission
                         mmc.mmc_dot_layout__pb2.Request.Error.Name(msg.layout.request_error),
                     )
                 elif msg.layout.WhichOneof("body") == "track":
-                    for l in msg.layout.track.lines:
+                    for line in msg.layout.track.lines:
                         print(
-                            f"Line {l.id}: x={l.pose.x} y={l.pose.y} "
-                            f"rotation={l.pose.rotation} length={l.length}"
+                            f"Line {line.id}: x={line.pose.x} y={line.pose.y} "
+                            f"rotation={line.pose.rotation} length={line.length}"
                         )
-                        for carrier in l.carriers:
+                        for carrier in line.carriers:
                             print(f"Carrier {carrier.id}: x={carrier.pose.x} y={carrier.pose.y}")
                 else:
                     print("Invalid Response")
