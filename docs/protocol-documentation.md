@@ -1308,7 +1308,7 @@ List of IDs. At least one ID must be provided.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | id | [uint32](#uint32) |  | Line ID, as in `mmc.core.Response.TrackConfig.Line.id`. |
-| pose | [Pose](#mmc-layout-Pose) |  | Current pose of the line&#39;s start. The line extends `length` along the direction of `rotation`. Present if `layout_line` was requested. |
+| pose | [Pose](#mmc-layout-Pose) |  | Current pose of the line&#39;s start. The line extends `length` along the direction of `rotation`. A line not placed in `layout.json5` is at the origin (0, 0, 0). Present if `layout_line` was requested. |
 | length | [float](#float) |  | Line length in millimeters, i.e. its axes times its axis length. Set if `layout_line` was requested. |
 | carriers | [Response.Layout.Carrier](#mmc-layout-Response-Layout-Carrier) | repeated | Filled if `layout_carrier` was requested. |
 | shuttle | [Response.Layout.Shuttle](#mmc-layout-Response-Layout-Shuttle) |  | Present if `layout_shuttle` was requested and this line is carried by a shuttle. |
@@ -1346,7 +1346,7 @@ List of IDs. At least one ID must be provided.
 | ---- | ------ | ----------- |
 | LAYOUT_REQUEST_ERROR_UNSPECIFIED | 0 | This error code is unused, and will never be returned. It is reserved as the default error code according to protobuf specification. |
 | LAYOUT_REQUEST_ERROR_INVALID_LINE | 1 | Invalid line ID provided. Ensure that line ID exists in track configuration. |
-| LAYOUT_REQUEST_ERROR_MISSING_PARAMETER | 2 | Request is missing a required parameter. |
+| LAYOUT_REQUEST_ERROR_MISSING_PARAMETER | 2 | Request is missing a required parameter. Ensure that at least one line ID and at least one `layout_*` flag are provided, and that `carriers` contains at least one ID and is only used with `layout_carrier`. |
 | LAYOUT_REQUEST_ERROR_INVALID_CARRIER | 3 | Invalid carrier ID provided. Ensure that carrier ID is within range. |
 | LAYOUT_REQUEST_ERROR_DISABLED | 4 | The server runs without a layout, no layout.json5 was found. This is checked before all other errors. |
 

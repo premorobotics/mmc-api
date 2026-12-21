@@ -21,7 +21,6 @@ message Request {
     // Retrieve the shuttle information of the selected lines.
     bool layout_shuttle = 5;
 
-
     // Retrieve only these carriers, on every selected line. Requires
     // `layout_carrier`. Carrier IDs not currently on a line are skipped.
     Ids carriers = 2;
@@ -39,7 +38,9 @@ message Request {
     // Invalid line ID provided. Ensure that line ID exists in track
     // configuration.
     LAYOUT_REQUEST_ERROR_INVALID_LINE = 1;
-    // Request is missing a required parameter.
+    // Request is missing a required parameter. Ensure that at least one line
+    // ID and at least one `layout_*` flag are provided, and that `carriers`
+    // contains at least one ID and is only used with `layout_carrier`.
     LAYOUT_REQUEST_ERROR_MISSING_PARAMETER = 2;
     // Invalid carrier ID provided. Ensure that carrier ID is within range.
     LAYOUT_REQUEST_ERROR_INVALID_CARRIER = 3;
@@ -66,7 +67,8 @@ message Response {
       // Line ID, as in `mmc.core.Response.TrackConfig.Line.id`.
       uint32 id = 1;
       // Current pose of the line's start. The line extends `length` along
-      // the direction of `rotation`. Present if `layout_line` was requested.
+      // the direction of `rotation`. A line not placed in `layout.json5` is
+      // at the origin (0, 0, 0). Present if `layout_line` was requested.
       Pose pose = 2;
       // Line length in millimeters, i.e. its axes times its axis length. Set
       // if `layout_line` was requested.

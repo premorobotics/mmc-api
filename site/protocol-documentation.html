@@ -4487,7 +4487,7 @@ right, y points down. Units are millimeters and degrees.</p>
 <td>pose</td>
 <td><a href="#mmc-layout-Pose">Pose</a></td>
 <td></td>
-<td>Current pose of the line&#39;s start. The line extends <code>length</code> along the direction of <code>rotation</code>. Present if <code>layout_line</code> was requested.</td>
+<td>Current pose of the line&#39;s start. The line extends <code>length</code> along the direction of <code>rotation</code>. A line not placed in <code>layout.json5</code> is at the origin (0, 0, 0). Present if <code>layout_line</code> was requested.</td>
 </tr>
 <tr>
 <td>length</td>
@@ -4565,7 +4565,7 @@ right, y points down. Units are millimeters and degrees.</p>
 <tr>
 <td>LAYOUT_REQUEST_ERROR_MISSING_PARAMETER</td>
 <td>2</td>
-<td>Request is missing a required parameter.</td>
+<td>Request is missing a required parameter. Ensure that at least one line ID and at least one <code>layout_*</code> flag are provided, and that <code>carriers</code> contains at least one ID and is only used with <code>layout_carrier</code>.</td>
 </tr>
 <tr>
 <td>LAYOUT_REQUEST_ERROR_INVALID_CARRIER</td>
