@@ -2,10 +2,10 @@
 This page covers how to use MMC-API to operate on LMS connected to Premo Robotics' MMC system.
 
 ## MMC-API Structure
-The MMC API consists of three categories: **core, command, and info**. Each category contains corresponding **requests and responses**. Please refer to the [protocol documentation](protocol-documentation.md) page for the expected response for each request.
+The MMC API consists of the following categories: **core, command, info, and layout**. Each category contains corresponding **requests and responses**. Please refer to the [protocol documentation](protocol-documentation.md) page for the expected response for each request.
 
 ### MMC Core
-Use MMC core messages to retrieve server information and track configuration. Premo Robotics recommends that clients verify compatibility with the server API version before operation. Starting from version 2.0.0, breaking changes may occur between major versions, therefore clients must ensure they are compatible with the server's API version. Mismatched versions may result in invalid requests or undefined behavior. Clients must fetch the **track configuration** prior to operating the Premo Robotics MMC system to ensure all messages passed to the server contain valid parameters. Refer to the [MMC core documentation](protocol-documentation.md#mmccoreproto) for a comprehensive list of message types and expected responses.
+Use MMC core messages to retrieve server information and track configuration. Premo Robotics recommends that clients verify compatibility with the server API version before operation. Starting from version 2.0.0, breaking changes may occur between major versions. Therefore clients must ensure they are compatible with the server's API version. Mismatched versions may result in invalid requests or undefined behavior. Clients must fetch the **track configuration** prior to operating the Premo Robotics MMC system to ensure all messages passed to the server contain valid parameters. Refer to the [MMC core documentation](protocol-documentation.md#mmccoreproto) for a comprehensive list of message types and expected responses.
 
 ### MMC Command
 Use MMC command messages to operate the Premo Robotics MMC system. Clients must use the following rules when sending MMC command messages.
@@ -14,10 +14,13 @@ Use MMC command messages to operate the Premo Robotics MMC system. Clients must 
 - **Cleanup**: Clients must invoke `remove_command` once the command state becomes `COMPLETED`. **Failure to do so will block the queue and prevent the server from accepting further commands**.
 - **Queueing**: Each driver executes only one command at a time. Commands sent to a busy driver will be queued in the order of arrival.
 
-Monitor command status via the command info request defined in the MMC Info section. A list of commands are available on [MMC command documentation](protocol-documentation.md#mmccommandproto).
+Monitor command status via the command info request defined in the MMC Info section. A list of commands is available on [MMC command documentation](protocol-documentation.md#mmccommandproto).
 
 ### MMC Info
 Use MMC info messages to monitor the real-time state of the track and command status. The client can specify which track information to request by enabling the relevant flags within the track info message definition. The API also allows filtering track info based on driver range, axis range, or specific carrier IDs. Refer to the [MMC info documentation](protocol-documentation.md#mmcinfoproto) for the complete message definitions used to request track and command states.
+
+### MMC Layout
+Use MMC layout messages to retrieve the position data of the track's lines and carriers. The layout is optional and only available if the server is configured with one. Layout messages are available from API version 3.2.0. As with track info, the client selects the lines and enables the flags for the information it needs, and can filter carriers by ID. For large tracks, request the layout in several requests with fewer lines each. Refer to the [MMC layout documentation](protocol-documentation.md#mmclayoutproto) for the message definitions and the coordinate system.
 
 ## Create Request
 This section demonstrates how to construct and encode a request for transmission. The first example illustrates how to decode and validate a response before use. Subsequent examples will omit the response processing logic to focus on request creation and key considerations for specific commands.
@@ -737,13 +740,14 @@ This section demonstrates how to construct and encode a request for transmission
         ```zig
         const api = @import("mmc-api");
         fn carrierState(line: u32, carrier: u32) !void {
+            var line_id = [1]u32{line};
             var carrier_id = [1]u32{carrier};
             const request: api.protobuf.mmc.Request = .{
                 .body = .{
                     .info = .{
                         .body = .{
                             .track = .{
-                                .line = line,
+                                .lines = .fromOwnedSlice(&line_id),
                                 .info_carrier_state = true,
                                 .filter = .{
                                     .carriers = .{
@@ -766,7 +770,7 @@ This section demonstrates how to construct and encode a request for transmission
                 .info => |info_resp| switch (info_resp.body orelse
                     return error.InvalidResponse) {
                     .track => |track_resp| {
-                        std.log.info("{}", .{track_resp.carrier_state.items[0]});
+                        std.log.info("{}", .{track_resp.lines.items[0].carrier_state.items[0]});
                     },
                     .request_error => |req_err| {
                         std.log.err("{t}", .{req_err});
@@ -787,7 +791,7 @@ This section demonstrates how to construct and encode a request for transmission
         def carrierState(line, carrier):
             # Creating a request message
             request = mmc.Request()
-            request.info.track.line = line
+            request.info.track.lines.append(line)
             request.info.track.info_carrier_state = True
             request.info.track.carriers.ids.append(carrier)
         
@@ -805,12 +809,117 @@ This section demonstrates how to construct and encode a request for transmission
                         mmc.mmc_dot_info__pb2.Request.Error.Name(msg.info.request_error),
                     )
                 elif msg.info.WhichOneof("body") == "track":
-                    assert len(msg.info.track.carrier_state) != 0
-                    carrier = msg.info.track.carrier_state[0]
+                    assert len(msg.info.track.lines[0].carrier_state) != 0
+                    carrier = msg.info.track.lines[0].carrier_state[0]
                     print(carrier)
                 else:
                     print("Invalid Response")
             else:
                 print("Invalid Response")
 
+        ```
+
+### Layout Request
+#### [Request Layout](protocol-documentation.md#mmc-layout-Request-Track)
+!!! info
+    The layout is optional. A server running without `layout.json5` returns `LAYOUT_REQUEST_ERROR_DISABLED` for every layout request.
+
+!!! example "Request line and carrier poses"
+    !!! tip
+        * A line's `pose` and `length` are only set if `layout_line` is enabled, and its `carriers` are only filled if `layout_carrier` is enabled.
+        * Positions are in millimeters and rotations in degrees, seen from above: x points right, y points down, and rotation is clockwise. See [Pose](protocol-documentation.md#mmc-layout-Pose).
+        * Set `carriers` together with `layout_carrier` to retrieve only specific carriers.
+    === "zig"
+        ```zig
+        const api = @import("mmc-api");
+        fn lineLayout(line: u32) !void {
+            var line_ids = [1]u32{line};
+            const request: api.protobuf.mmc.Request = .{
+                .body = .{
+                    .layout = .{
+                        .track = .{
+                            .lines = .fromOwnedSlice(&line_ids),
+                            .layout_line = true,
+                            .layout_carrier = true,
+                        },
+                    },
+                },
+            };
+            try request.encode(&writer.interface, allocator);
+            try writer.interface.flush();
+            var decoded: api.protobuf.mmc.Response = try .decode(
+                &reader.interface,
+                allocator,
+            );
+            defer decoded.deinit(allocator);
+            switch (decoded.body orelse return error.InvalidResponse) {
+                .layout => |layout_resp| switch (layout_resp.body orelse
+                    return error.InvalidResponse) {
+                    .track => |track| for (track.lines.items) |line_layout| {
+                        const pose = line_layout.pose orelse
+                            return error.InvalidResponse;
+                        std.log.info(
+                            "Line {}: x={d} y={d} rotation={d} length={d}",
+                            .{
+                                line_layout.id,
+                                pose.x,
+                                pose.y,
+                                pose.rotation,
+                                line_layout.length,
+                            },
+                        );
+                        for (line_layout.carriers.items) |carrier| {
+                            const c = carrier.pose orelse continue;
+                            std.log.info(
+                                "Carrier {}: x={d} y={d}",
+                                .{ carrier.id, c.x, c.y },
+                            );
+                        }
+                    },
+                    .request_error => |req_err| {
+                        std.log.err("{t}", .{req_err});
+                    },
+                },
+                .request_error => |req_err| {
+                    std.log.err("{t}", .{req_err});
+                    return;
+                },
+                else => return error.InvalidResponse,
+            }
+        }
+        ```
+    === "python"
+        ```python
+        import mmc_pb2 as mmc
+        def lineLayout(line_id):
+            # Creating a request message
+            request = mmc.Request()
+            request.layout.track.lines.append(line_id)
+            request.layout.track.layout_line = True
+            request.layout.track.layout_carrier = True
+
+            # Parsing the response
+            msg = mmc.Response()
+            msg.ParseFromString(response)
+            # Validate and use the response accordingly
+            if msg.WhichOneof("body") == "request_error":
+                print("Request Error", mmc.Request.Error.Name(msg.request_error))
+            elif msg.WhichOneof("body") == "layout":
+                if msg.layout.WhichOneof("body") == "request_error":
+                    print(
+                        "Request Error",
+                        mmc.mmc_dot_layout__pb2.Request.Error.Name(msg.layout.request_error),
+                    )
+                elif msg.layout.WhichOneof("body") == "track":
+                    for line in msg.layout.track.lines:
+                        print(
+                            f"Line {line.id}: x={line.pose.x} y={line.pose.y} "
+                            f"rotation={line.pose.rotation} length={line.length}"
+                        )
+                        for carrier in line.carriers:
+                            print(f"Carrier {carrier.id}: x={carrier.pose.x} y={carrier.pose.y}")
+                else:
+                    print("Invalid Response")
+            else:
+                print("Invalid Response")
         ```
